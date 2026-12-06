@@ -1,3 +1,4 @@
 <resources>
     <string name="tvguard_service_name" translatable="false">TVGuard</string>
+    <string name="accessibility_desc" translatable="false">TVGuard 前台应用计时与超时拦截</string>
 </resources>

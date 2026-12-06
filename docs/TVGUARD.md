@@ -1,18 +1,20 @@
 # Aerial + TVGuard
 
-标准版和 Guard 版 APK 都从同一工作区的 `../tvguard/agent` 构建 TVGuard，包名仍为 `app.orchard.tv`。TVGuard 和桌面共用进程。授权后，开机、安装覆盖、桌面恢复以及无障碍重新绑定都可以启动 TVGuard 的前台服务。系统清理进程后 Android 可重启前台服务，系统强行停止整个包或关停无障碍时仍受固件限制。
+标准版和 Guard 版 APK 都从仓库内的 `tvguard-agent/` 构建 TVGuard，包名仍为 `app.orchard.tv`。TVGuard 和桌面共用进程。授权后，开机、安装覆盖、桌面恢复以及无障碍重新绑定都可以启动 TVGuard 的前台服务。系统清理进程后 Android 可重启前台服务，系统强行停止整个包或关停无障碍时仍受固件限制。
 
 Aerial 停止检查、下载和安装应用内更新，也停用通过重装 APK 触发的自编译。壁纸和屏保的内容获取、TVGuard 的策略同步继续使用各自的服务。
 
 ## 构建
 
-保持 `aerial-tv/` 和 `tvguard/` 为同级目录。构建需要配套的 TVGuard Agent 源码，包括合包所用的组件识别、前台服务启动和新版 Android 兼容改动。这份 Aerial 仓库不包含 TVGuard 独立仓库。使用 JDK 17、Android SDK Platform 36，并按配套 Agent 的 `docs/tls.md` 准备 `tvguard/agent/res/raw/isrg_root_yr.pem`。
+构建需要 JDK 17 和 Android SDK Platform 36。私有配置目录默认是 `local/`，可在 Git 忽略的 `local.properties` 中用 `aerial.localDir` 指定其他目录，例如 Seafile 同步目录。Windows 路径使用正斜杠。构建直接从该目录读取 `signing.properties`、备用的 `debug.keystore` 和 `tvguard-assets/`。安装脚本可从该目录的 `devices/default-adb-serial` 读取默认电视，显式设置 `TV` 时以它为准。
+
+TVGuard 默认使用系统的 CA。若旧电视缺少服务端所需的 CA，或 TVGuard 服务端使用私有 CA，把受信任的 PEM 证书放在私有配置目录的 `tvguard-assets/tvguard/isrg_root_yr.pem` 后重新构建。
 
 ```powershell
 .\gradlew.bat :app:assembleStandardRelease :app:assembleGuardRelease
 ```
 
-原位覆盖安装需要与电视上已装 Aerial 相同的签名，并保持原 flavor。用 [签名配置说明](HANDOFF.md) 中的 `local/signing.properties` 配置密钥。Android 6 只需要 APK。Android 9 及以上按交接说明一并安装相应的 dex metadata。
+原位覆盖安装需要与电视上已装 Aerial 相同的签名，并保持原 flavor。用 [签名配置说明](HANDOFF.md) 中的格式在私有配置目录设置 `signing.properties`。Android 6 只需要 APK。Android 9 及以上按交接说明一并安装相应的 dex metadata。
 
 ## 从独立 TVGuard 切换
 

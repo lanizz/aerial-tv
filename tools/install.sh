@@ -31,6 +31,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+if [ -z "${TV:-}" ] && [ -f local.properties ]; then
+  config_dir=$(sed -n 's/^aerial\.localDir=//p' local.properties | tr -d '\r')
+  if [ -n "$config_dir" ] && [ -f "$config_dir/devices/default-adb-serial" ]; then
+    TV=$(tr -d '\r\n' < "$config_dir/devices/default-adb-serial")
+  fi
+fi
 : "${TV:?set TV to the TV IP address, e.g. TV=<tv-ip> $0}"
 REPO=pengchujin/aerial-tv
 command -v adb >/dev/null || { echo "adb not found. macOS: brew install android-platform-tools; Linux: install android-tools / adb." >&2; exit 1; }

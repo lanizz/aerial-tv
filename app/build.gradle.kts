@@ -10,6 +10,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val aerialLocalDir: File by rootProject.extra
+
 android {
     namespace = "app.orchard.tv"
     compileSdk = 36
@@ -48,14 +50,17 @@ android {
     }
 
     // The TVs only accept updates signed with the key Aerial was first installed with. That key
-    // lives outside version control in local/ (see docs/HANDOFF.md); without it the build falls
-    // back to this machine's debug key, which installs fresh but cannot update existing copies.
-    val signingProps = rootProject.file("local/signing.properties")
+    // lives in the configured private directory. The saved debug key keeps test installs updatable.
+    val signingProps = aerialLocalDir.resolve("signing.properties")
+    val savedDebugKey = aerialLocalDir.resolve("debug.keystore")
     signingConfigs {
+        if (savedDebugKey.isFile) {
+            getByName("debug").storeFile = savedDebugKey
+        }
         if (signingProps.exists()) {
             val p = Properties().apply { signingProps.inputStream().use { load(it) } }
             create("aerial") {
-                storeFile = rootProject.file("local/" + p.getProperty("storeFile"))
+                storeFile = aerialLocalDir.resolve(p.getProperty("storeFile"))
                 storePassword = p.getProperty("storePassword")
                 keyAlias = p.getProperty("keyAlias")
                 keyPassword = p.getProperty("keyPassword")
