@@ -48,6 +48,7 @@ import java.util.Locale
  * to ten minutes. Failed checks retry while Home is in front (#912).
  */
 object Updates {
+    const val ENABLED = false
     private const val TAG = "AerialUpdates"
     private const val PREFS = "updates"
     private const val VERSION_URL = "https://aerial.qust.me/download/version.txt"
@@ -87,7 +88,7 @@ object Updates {
     private var checker: UpdateCheck? = null
 
     fun init(context: Context) {
-        if (started) return
+        if (!ENABLED || started) return
         started = true
         appContext = context.applicationContext
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -128,7 +129,7 @@ object Updates {
         })
     }
 
-    fun diagnostics(): String = if (!started) "not initialized" else
+    fun diagnostics(): String = if (!ENABLED) "disabled" else if (!started) "not initialized" else
         "known=${prefs.getString("latest", null) ?: "unknown"}; notes=${notes.size}; ${checker?.diagnostics}"
 
     /**
@@ -213,7 +214,7 @@ object Updates {
     private const val PACKAGE = "app.orchard.tv"
 
     /** Whether this copy can update itself from the release at all. */
-    fun canInstall(context: Context): Boolean = context.packageName == PACKAGE
+    fun canInstall(context: Context): Boolean = ENABLED && context.packageName == PACKAGE
 
     /**
      * Downloads this flavor's APK of the latest release and installs it. Android 9 and later, a
@@ -315,6 +316,7 @@ object Updates {
      */
     @RequiresApi(28)
     internal fun reinstallSelf(app: Context, auto: Boolean) {
+        if (!canInstall(app)) return
         val apk = File(app.applicationInfo.sourceDir)
         val dm = dexMetadata(apk) ?: return
         runCatching {

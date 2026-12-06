@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 rootProject.name = "Aerial"
 include(":app")
 include(":lite")
+include(":tvguard-agent")

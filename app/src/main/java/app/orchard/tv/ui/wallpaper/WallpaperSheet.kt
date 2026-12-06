@@ -433,7 +433,7 @@ fun WallpaperSheet(
                 SectionTitle(R.string.cc_about)
                 Group(stringResource(R.string.cc_about_version, Updates.current) + " · " + BuildConfig.FLAVOR) { note ->
                     val latest = Updates.available
-                    SettingRow(R.string.cc_about_update, null, note, first = true) {
+                    if (Updates.ENABLED) SettingRow(R.string.cc_about_update, null, note, first = true) {
                         // Now the last row that takes focus: bring the note under it into view too.
                         Box(Modifier.onFocusChanged { if (it.hasFocus) scope.launch { scroll.animateScrollTo(scroll.maxValue) } }) {
                             ActionChip(
@@ -450,7 +450,7 @@ fun WallpaperSheet(
                         HomeStatus.NotDefault -> Palette.Orange to R.string.cc_home_not_default
                     }
                     // Not a control: shown as a row of the group, without focus.
-                    Box(Modifier.padding(start = 18.dp).fillMaxWidth().height(1.dp).background(Palette.Hairline))
+                    if (Updates.ENABLED) Box(Modifier.padding(start = 18.dp).fillMaxWidth().height(1.dp).background(Palette.Hairline))
                     Row(Modifier.fillMaxWidth().height(58.dp).padding(start = 18.dp, end = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                         BasicText(stringResource(label), style = Type.Body, modifier = Modifier.weight(1f), maxLines = 1)
                         Box(Modifier.size(10.dp).clip(CircleShape).background(dot))

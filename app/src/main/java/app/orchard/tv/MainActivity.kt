@@ -1060,6 +1060,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        com.example.tvguard.GuardService.startIfEnabled(this)
         if (locked) return
         resumeWork()
     }

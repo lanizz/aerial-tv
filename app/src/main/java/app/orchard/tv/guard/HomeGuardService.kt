@@ -1060,6 +1060,7 @@ class HomeGuardService : AccessibilityService() {
         // Haier HRA962X2, Android 9, issue #1205; all from the reporters' crash logs). The unlock
         // receiver starts them instead.
         if (GuardSetup.isUserUnlocked(this)) {
+            com.example.tvguard.GuardService.startIfEnabled(this)
             KidsWatch.start(this)
             BootOpen.noteStartedInStandby(this)
         }

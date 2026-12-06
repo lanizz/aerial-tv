@@ -80,7 +80,7 @@ class UpdateSessionTest {
     }
 
     @Test
-    fun downloadAndCommitDoNotClaimTheInstallerIsAlreadyVisible() {
+    fun embeddedBuildDoesNotOpenAnInstallSession() {
         shadowOf(app.packageManager).setCanRequestPackageInstalls(true)
         shadowOf(app.packageManager).setPackageArchiveInfo(apk.path, PackageInfo().apply {
             packageName = app.packageName
@@ -89,17 +89,10 @@ class UpdateSessionTest {
         Updates.testApk = File(app.cacheDir, "update-test.apk").apply { writeBytes(byteArrayOf(1, 2, 3)) }
 
         Updates.install(app)
-        val deadline = System.nanoTime() + 10_000_000_000L
-        while (Updates.install is Updates.Install.Downloading && System.nanoTime() < deadline) {
-            shadowOf(Looper.getMainLooper()).idle()
-            Thread.sleep(10)
-        }
 
-        assertEquals(Updates.Install.Waiting, Updates.install)
-        assertEquals(1, installer.mySessions.size)
+        assertEquals(Updates.Install.Failed(Updates.Failure.NotOfficial), Updates.install)
+        assertTrue(installer.mySessions.isEmpty())
         assertNull(shadowOf(app).nextStartedActivity)
-        Updates.resetInstall()
-        assertEquals(Updates.Install.Waiting, Updates.install)
     }
 
     @Test
